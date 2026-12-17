@@ -14,7 +14,7 @@ Renders one or more Claude Code sessions as an interactive HTML line map. By def
 - **Linked sessions**: sessions this one started, messaged or heard from, drawn as double lines with interchanges at each exchange.
 - **Milestones**: commits, PRs, test runs (passed and failed) and published artifacts, placed on the line where they happened and grouped when close together.
 - **Cost**: API-equivalent cost per line from the transcript's token usage, at list prices. "Cost rate" weight mode makes line width follow spend per minute.
-- **Navigation**: drag across the map to zoom into a stretch, zoom buttons or Cmd/Ctrl+scroll, and click a branch to focus on it (Esc goes back).
+- **Navigation**: drag across the map to zoom into a stretch, zoom buttons or Cmd/Ctrl+scroll, and click a branch to focus on it (Esc goes back). A Full width button widens the map to the whole window.
 
 The script is `~/.claude/skills/session-map/scripts/session_map.py` (`$SM` below). It needs only Python 3.
 

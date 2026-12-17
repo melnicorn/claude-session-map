@@ -36,7 +36,10 @@
 [hidden]{display:none!important}
 body{background:var(--paper);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.5;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 48px}
-.wrap{max-width:1280px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+.wrap{margin:0 auto;display:flex;flex-direction:column;gap:26px}
+/* Each section is capped, not the wrapper, so the map card alone can widen to the full window. */
+.wrap > *{width:100%;max-width:1280px;margin-inline:auto}
+body.wide .wrap > .mapcard{max-width:none}
 header.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between;border-bottom:6px solid var(--ink);padding-bottom:16px}
 .brand{display:flex;gap:14px;align-items:flex-start;min-width:0}
 .glyph{flex:none;width:30px;height:30px;border-radius:50%;border:7px solid var(--ink);background:var(--station);margin-top:6px}
@@ -62,6 +65,7 @@ button:focus-visible,.row:focus-visible,.hit:focus-visible{outline:3px solid var
 .mapcard{background:var(--panel);border:1px solid var(--rule)}
 .controls{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--rule)}
 .ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ctl-end{margin-left:auto}
 .ctl > .k{font-family:var(--font-data);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .seg{display:inline-flex}
 .seg button{border-radius:0;margin-left:-2px}
@@ -111,7 +115,8 @@ details.log[open] summary::before{transform:rotate(90deg)}
 details.log summary .n{font-family:var(--font-body);font-weight:400;font-size:14px;color:var(--muted)}
 details.log .tablewrap{margin-top:12px;max-height:520px;overflow:auto}
 .log td a{color:var(--accent)}
-.notes{color:var(--muted);font-size:13.5px;max-width:74ch;display:flex;flex-direction:column;gap:6px}
+.notes{color:var(--muted);font-size:13.5px;display:flex;flex-direction:column;gap:6px}
+.notes > *{max-width:74ch}
 .notes p{margin:0}
 .notes code{font-family:var(--font-data);font-size:12.5px}
 
@@ -150,6 +155,10 @@ details.log .tablewrap{margin-top:12px;max-height:520px;overflow:auto}
         <span class="seg"><button type="button" id="wtime" aria-pressed="true">Time</button><button type="button" id="wcost" aria-pressed="false">Cost rate</button></span>
       </div>
       <div class="ctl" id="chips"><span class="k">Show</span></div>
+      <div class="ctl ctl-end">
+        <span class="seg"><button type="button" id="wide" aria-pressed="false" title="Use the full width of the window for the map">
+          <svg width="14" height="10" viewBox="0 0 14 10" aria-hidden="true"><path d="M1 5h12M1 5l3-3M1 5l3 3M13 5l-3-3M13 5l-3 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Full width</button></span>
+      </div>
     </div>
     <div class="crumb" id="crumb"></div>
     <div class="scroller" id="scroller"><svg id="map" role="img" aria-label="Line map of the session"></svg></div>
@@ -599,6 +608,23 @@ details.log .tablewrap{margin-top:12px;max-height:520px;overflow:auto}
     page(); scroller.scrollLeft = 0;
     if (id) document.getElementById('crumb').scrollIntoView({block: 'nearest'});
   }
+
+  // ---------- full width ----------
+  const wideBtn = document.getElementById('wide');
+  const pref = { get(){ try { return localStorage.getItem('session-map-wide') === '1'; } catch (e) { return false; } },
+                 set(v){ try { localStorage.setItem('session-map-wide', v ? '1' : '0'); } catch (e) {} } };
+  function setWide(on, keepCentre){
+    const t = keepCentre && current ? current.invX(scroller.scrollLeft + scroller.clientWidth / 2) : null;
+    document.body.classList.toggle('wide', on);
+    wideBtn.setAttribute('aria-pressed', String(on));
+    pref.set(on);
+    if (!current) return;
+    render();                                   // focus view and Fit depend on the map's width
+    if (t !== null) scroller.scrollLeft = Math.max(0, current.X(t) - scroller.clientWidth / 2);
+  }
+  wideBtn.onclick = () => setWide(!document.body.classList.contains('wide'), true);
+  document.body.classList.toggle('wide', pref.get());
+  wideBtn.setAttribute('aria-pressed', String(pref.get()));
 
   // ---------- zoom ----------
   function zoomBy(f, anchorPx){

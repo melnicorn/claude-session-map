@@ -16,7 +16,7 @@ Each line also carries its model and its API-equivalent token cost, so you can s
 - **The map**:
   - **Lines**: thick where Claude was working, dotted while it waited or a subagent was paused (for example by a rate limit).
   - **Stops**: your messages are stations on the main line. Model switches are tagged above it.
-  - **Navigation**: drag across the map to zoom into a stretch, ⌘/Ctrl + scroll to zoom, and click a branch to focus on just that line and its connections.
+  - **Navigation**: drag across the map to zoom into a stretch, ⌘/Ctrl + scroll to zoom, and click a branch to focus on just that line and its connections. **Full width** widens the map to the whole window, and the page remembers the choice.
   - **Cost rate mode**: line width follows spend per minute.
   - **Filters**: chips show or hide commits, PRs, tests and artifacts.
 - **Line directory**: one row per line, with model, working time, elapsed time, output tokens, cost, tool calls and milestones.
